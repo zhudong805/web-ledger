@@ -18,6 +18,16 @@
     <div class="balance" id="balance">0.00 元</div>
     <input id="desc" placeholder="描述（如：午餐）">
     <input id="amount" type="number" placeholder="金额（收入正数，支出负数）">
+    <input id="date" type="date">
+<select id="category">
+    <option value="">选择分类</option>
+    <option value="餐饮">餐饮</option>
+    <option value="交通">交通</option>
+    <option value="购物">购物</option>
+    <option value="娱乐">娱乐</option>
+    <option value="工资">工资</option>
+    <option value="其他">其他</option>
+</select>
     <button onclick="add()">记一笔</button>
     <h3>历史记录</h3>
     <div id="records"></div>
@@ -31,7 +41,7 @@
             document.getElementById('records').innerHTML = records.map((r, i) =>
                 `<div class="item">
                     <span style="cursor:pointer;margin-right:8px" onclick="del(${i})">🗑</span>
-                    <span>${r.desc}</span>
+                    <span>${r.date ? r.date + ' ' : ''}${r.desc} <small>${r.category || ''}</small></span>
                     <span class="${r.amount >= 0 ? 'income' : 'expense'}">${r.amount >= 0 ? '+' : ''}${r.amount.toFixed(2)}</span>
                 </div>`
             ).join('');
@@ -44,7 +54,12 @@
             await fetch('/records', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ desc, amount })
+                body: JSON.stringify({
+                    desc,
+                    amount,
+                    date: document.getElementById('date').value,
+                    category: document.getElementById('category').value
+                })
             });
             document.getElementById('desc').value = '';
             document.getElementById('amount').value = '';
